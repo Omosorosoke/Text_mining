@@ -1,0 +1,43 @@
+library(tidyverse)
+library(readr)
+library(tidytext)
+library(stopwords)
+library(cld3)
+
+
+sop_analytics <- read_csv("cleaned_sop_text.csv", na = c("NA", ""), col_types = 
+                            cols(language = col_factor(), question = col_factor()  ) )
+
+sop_analytics <- sop_analytics|> unnest_tokens(word, comment)
+
+View(sop_analytics)
+
+View(replace_question)
+
+## Stopwords
+english_stopwords <- stopwords::stopwords("en")
+russian_stopwords <- stopwords::stopwords("ru")
+
+
+sop_without_sw <- sop_analytics |> 
+  rowwise() |> 
+  mutate(word = if (language == "ru") {
+    ifelse(word %in% russian_stopwords, NA, word)
+} else if (language == "en") {
+    ifelse(word %in% english_stopwords, NA, word)
+} else {
+  word
+}) |> ungroup() |> 
+  filter(!is.na(word))
+
+View(sop_without_sw)
+
+sop_without_sw |> str_detect(word, regex("[1-9]"))
+
+sop_without_sw
+
+
+## Text Analytics
+
+
+
